@@ -45,7 +45,7 @@ CACHE_DIR = BASE_DIR / "cache"
 
 TARIC_BASE = "http://taric3.customs.ro:9080/taric/web/"
 RATES_URL = "https://www.customs.ro/info-publice/curs-valutar/pentru-determinarea-valorii-in-vama"
-USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) CalculatorTaxeImport/1.0"
+USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
 HTTP_TIMEOUT = 30
 TARIC_WORKERS = 4
 
