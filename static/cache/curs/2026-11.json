@@ -1,0 +1,185 @@
+{
+ "month": "2026-11",
+ "period": {
+  "from": "2026-11-01",
+  "to": "2026-11-30"
+ },
+ "rates": [
+  {
+   "currency": "AED",
+   "units": 1,
+   "value": 1.2929,
+   "perUnit": 1.2929
+  },
+  {
+   "currency": "AUD",
+   "units": 1,
+   "value": 3.3368,
+   "perUnit": 3.3368
+  },
+  {
+   "currency": "BRL",
+   "units": 1,
+   "value": 0.9444,
+   "perUnit": 0.9444
+  },
+  {
+   "currency": "CAD",
+   "units": 1,
+   "value": 3.3794,
+   "perUnit": 3.3794
+  },
+  {
+   "currency": "CHF",
+   "units": 1,
+   "value": 5.7547,
+   "perUnit": 5.7547
+  },
+  {
+   "currency": "CNY",
+   "units": 1,
+   "value": 0.7113,
+   "perUnit": 0.7113
+  },
+  {
+   "currency": "CZK",
+   "units": 1,
+   "value": 0.2195,
+   "perUnit": 0.2195
+  },
+  {
+   "currency": "DKK",
+   "units": 1,
+   "value": 0.7131,
+   "perUnit": 0.7131
+  },
+  {
+   "currency": "EGP",
+   "units": 1,
+   "value": 0.0874,
+   "perUnit": 0.0874
+  },
+  {
+   "currency": "EUR",
+   "units": 1,
+   "value": 5.3297,
+   "perUnit": 5.3297
+  },
+  {
+   "currency": "GBP",
+   "units": 1,
+   "value": 6.3631,
+   "perUnit": 6.3631
+  },
+  {
+   "currency": "HUF",
+   "units": 100,
+   "value": 1.4576,
+   "perUnit": 0.014576
+  },
+  {
+   "currency": "INR",
+   "units": 1,
+   "value": 0.0503,
+   "perUnit": 0.0503
+  },
+  {
+   "currency": "JPY",
+   "units": 100,
+   "value": 3.0032,
+   "perUnit": 0.030032
+  },
+  {
+   "currency": "KRW",
+   "units": 100,
+   "value": 0.3586,
+   "perUnit": 0.0035859999999999998
+  },
+  {
+   "currency": "MDL",
+   "units": 1,
+   "value": 0.2648,
+   "perUnit": 0.2648
+  },
+  {
+   "currency": "MXN",
+   "units": 1,
+   "value": 0.2567,
+   "perUnit": 0.2567
+  },
+  {
+   "currency": "NOK",
+   "units": 1,
+   "value": 0.5068,
+   "perUnit": 0.5068
+  },
+  {
+   "currency": "NZD",
+   "units": 1,
+   "value": 2.7009,
+   "perUnit": 2.7009
+  },
+  {
+   "currency": "PLN",
+   "units": 1,
+   "value": 1.2209,
+   "perUnit": 1.2209
+  },
+  {
+   "currency": "RSD",
+   "units": 1,
+   "value": 0.0454,
+   "perUnit": 0.0454
+  },
+  {
+   "currency": "RUB",
+   "units": 1,
+   "value": 0.0578,
+   "perUnit": 0.0578
+  },
+  {
+   "currency": "SEK",
+   "units": 1,
+   "value": 0.4796,
+   "perUnit": 0.4796
+  },
+  {
+   "currency": "THB",
+   "units": 1,
+   "value": 0.1412,
+   "perUnit": 0.1412
+  },
+  {
+   "currency": "TRY",
+   "units": 1,
+   "value": 0.0957,
+   "perUnit": 0.0957
+  },
+  {
+   "currency": "UAH",
+   "units": 1,
+   "value": 0.1054,
+   "perUnit": 0.1054
+  },
+  {
+   "currency": "USD",
+   "units": 1,
+   "value": 4.7489,
+   "perUnit": 4.7489
+  },
+  {
+   "currency": "XDR",
+   "units": 1,
+   "value": 6.4382,
+   "perUnit": 6.4382
+  },
+  {
+   "currency": "ZAR",
+   "units": 1,
+   "value": 0.2893,
+   "perUnit": 0.2893
+  }
+ ],
+ "source": "https://www.customs.ro/info-publice/curs-valutar/pentru-determinarea-valorii-in-vama",
+ "fetchedAt": "2026-11-04T17:20:36"
+}

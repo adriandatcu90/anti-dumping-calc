@@ -1,0 +1,1013 @@
+{
+ "countries": [
+  {
+   "code": "AD",
+   "name": "Andorra"
+  },
+  {
+   "code": "AE",
+   "name": "Emiratele Arabe Unite"
+  },
+  {
+   "code": "AF",
+   "name": "Afganistan"
+  },
+  {
+   "code": "AG",
+   "name": "Antigua si Barbados"
+  },
+  {
+   "code": "AI",
+   "name": "Anguilla"
+  },
+  {
+   "code": "AL",
+   "name": "Albania"
+  },
+  {
+   "code": "AM",
+   "name": "Armenia"
+  },
+  {
+   "code": "AO",
+   "name": "Angola"
+  },
+  {
+   "code": "AQ",
+   "name": "Antarctica"
+  },
+  {
+   "code": "AR",
+   "name": "Argentina"
+  },
+  {
+   "code": "AS",
+   "name": "Samoa Americana"
+  },
+  {
+   "code": "AT",
+   "name": "Austria"
+  },
+  {
+   "code": "AU",
+   "name": "Australia"
+  },
+  {
+   "code": "AW",
+   "name": "Aruba"
+  },
+  {
+   "code": "AZ",
+   "name": "Azerbaidjan"
+  },
+  {
+   "code": "BA",
+   "name": "Bosnia si Hertegovina"
+  },
+  {
+   "code": "BB",
+   "name": "Barbados"
+  },
+  {
+   "code": "BD",
+   "name": "Bangladesh"
+  },
+  {
+   "code": "BE",
+   "name": "Belgia"
+  },
+  {
+   "code": "BF",
+   "name": "Burkina Faso"
+  },
+  {
+   "code": "BG",
+   "name": "Bulgaria"
+  },
+  {
+   "code": "BH",
+   "name": "Bahrein"
+  },
+  {
+   "code": "BI",
+   "name": "Burundi"
+  },
+  {
+   "code": "BJ",
+   "name": "Benin"
+  },
+  {
+   "code": "BL",
+   "name": "Saint-Barthélemy"
+  },
+  {
+   "code": "BM",
+   "name": "Bermude"
+  },
+  {
+   "code": "BN",
+   "name": "Brunei"
+  },
+  {
+   "code": "BO",
+   "name": "Bolivia"
+  },
+  {
+   "code": "BQ",
+   "name": "Bonaire, Sint Eustatius și Saba"
+  },
+  {
+   "code": "BR",
+   "name": "Brazilia"
+  },
+  {
+   "code": "BS",
+   "name": "Bahamas"
+  },
+  {
+   "code": "BT",
+   "name": "Buthan"
+  },
+  {
+   "code": "BV",
+   "name": "Insulele Bouvet"
+  },
+  {
+   "code": "BW",
+   "name": "Botswana"
+  },
+  {
+   "code": "BY",
+   "name": "Belarus"
+  },
+  {
+   "code": "BZ",
+   "name": "Belize"
+  },
+  {
+   "code": "CA",
+   "name": "Canada"
+  },
+  {
+   "code": "CC",
+   "name": "Insulele Cocos (sau Insulele Keeling)"
+  },
+  {
+   "code": "CD",
+   "name": "Republica Democratica Congo"
+  },
+  {
+   "code": "CF",
+   "name": "Republica Centrafricana"
+  },
+  {
+   "code": "CG",
+   "name": "Congo"
+  },
+  {
+   "code": "CH",
+   "name": "Elveţia"
+  },
+  {
+   "code": "CI",
+   "name": "Coasta de Fildes"
+  },
+  {
+   "code": "CK",
+   "name": "Insulele Cook"
+  },
+  {
+   "code": "CL",
+   "name": "Chile"
+  },
+  {
+   "code": "CM",
+   "name": "Camerun"
+  },
+  {
+   "code": "CN",
+   "name": "China"
+  },
+  {
+   "code": "CO",
+   "name": "Columbia"
+  },
+  {
+   "code": "CR",
+   "name": "Costa Rica"
+  },
+  {
+   "code": "CU",
+   "name": "Cuba"
+  },
+  {
+   "code": "CV",
+   "name": "Capul Verde"
+  },
+  {
+   "code": "CW",
+   "name": "Curaçao"
+  },
+  {
+   "code": "CX",
+   "name": "Insulele Christmas"
+  },
+  {
+   "code": "CY",
+   "name": "Cipru"
+  },
+  {
+   "code": "CZ",
+   "name": "Cehia"
+  },
+  {
+   "code": "DE",
+   "name": "Germania"
+  },
+  {
+   "code": "DJ",
+   "name": "Djibouti"
+  },
+  {
+   "code": "DK",
+   "name": "Danemarca"
+  },
+  {
+   "code": "DM",
+   "name": "Dominica"
+  },
+  {
+   "code": "DO",
+   "name": "Republica Dominicana"
+  },
+  {
+   "code": "DZ",
+   "name": "Algeria"
+  },
+  {
+   "code": "EC",
+   "name": "Ecuador"
+  },
+  {
+   "code": "EE",
+   "name": "Estonia"
+  },
+  {
+   "code": "EG",
+   "name": "Egipt"
+  },
+  {
+   "code": "EH",
+   "name": "Sahara Occidentalã"
+  },
+  {
+   "code": "ER",
+   "name": "Eritreea"
+  },
+  {
+   "code": "ES",
+   "name": "Spania (nu include XC, XL)"
+  },
+  {
+   "code": "ET",
+   "name": "Etiopia"
+  },
+  {
+   "code": "EU",
+   "name": "Uniunea Europeanã"
+  },
+  {
+   "code": "FI",
+   "name": "Finlanda"
+  },
+  {
+   "code": "FJ",
+   "name": "Insulele Fiji"
+  },
+  {
+   "code": "FK",
+   "name": "Insulele Falkland"
+  },
+  {
+   "code": "FM",
+   "name": "Statele Federale din Micronesia"
+  },
+  {
+   "code": "FO",
+   "name": "Insulele Faroe"
+  },
+  {
+   "code": "FR",
+   "name": "Franta"
+  },
+  {
+   "code": "GA",
+   "name": "Gabon"
+  },
+  {
+   "code": "GB",
+   "name": "Marea Britanie"
+  },
+  {
+   "code": "GD",
+   "name": "Grenada"
+  },
+  {
+   "code": "GE",
+   "name": "Georgia"
+  },
+  {
+   "code": "GH",
+   "name": "Ghana"
+  },
+  {
+   "code": "GI",
+   "name": "Gibraltar"
+  },
+  {
+   "code": "GL",
+   "name": "Groenlanda"
+  },
+  {
+   "code": "GM",
+   "name": "Gambia"
+  },
+  {
+   "code": "GN",
+   "name": "Guineea"
+  },
+  {
+   "code": "GQ",
+   "name": "Guineea Ecuatoriala"
+  },
+  {
+   "code": "GR",
+   "name": "Grecia"
+  },
+  {
+   "code": "GS",
+   "name": "Georgia de Sud si Insulele Sand de Sud"
+  },
+  {
+   "code": "GT",
+   "name": "Guatemala"
+  },
+  {
+   "code": "GU",
+   "name": "Guam"
+  },
+  {
+   "code": "GW",
+   "name": "Guineea Bissau"
+  },
+  {
+   "code": "GY",
+   "name": "Guyana"
+  },
+  {
+   "code": "HK",
+   "name": "Hong-Kong"
+  },
+  {
+   "code": "HM",
+   "name": "Insulele Heard si Insulele McDonald"
+  },
+  {
+   "code": "HN",
+   "name": "Honduras"
+  },
+  {
+   "code": "HR",
+   "name": "Croatia"
+  },
+  {
+   "code": "HT",
+   "name": "Haiti"
+  },
+  {
+   "code": "HU",
+   "name": "Ungaria"
+  },
+  {
+   "code": "ID",
+   "name": "Indonezia"
+  },
+  {
+   "code": "IE",
+   "name": "Irlanda"
+  },
+  {
+   "code": "IL",
+   "name": "Israel"
+  },
+  {
+   "code": "IN",
+   "name": "India"
+  },
+  {
+   "code": "IO",
+   "name": "Teritoriul Britanic din Oceanul Indian"
+  },
+  {
+   "code": "IQ",
+   "name": "Irak"
+  },
+  {
+   "code": "IR",
+   "name": "Iran, Republica Islamică"
+  },
+  {
+   "code": "IS",
+   "name": "Islanda"
+  },
+  {
+   "code": "IT",
+   "name": "Italia"
+  },
+  {
+   "code": "JM",
+   "name": "Jamaica"
+  },
+  {
+   "code": "JO",
+   "name": "Jordania"
+  },
+  {
+   "code": "JP",
+   "name": "Japonia"
+  },
+  {
+   "code": "KE",
+   "name": "Kenya"
+  },
+  {
+   "code": "KG",
+   "name": "Kirghiztan"
+  },
+  {
+   "code": "KH",
+   "name": "Cambodgia"
+  },
+  {
+   "code": "KI",
+   "name": "Kiribati"
+  },
+  {
+   "code": "KM",
+   "name": "Insulele Comore (nu cuprind Mayotte)"
+  },
+  {
+   "code": "KN",
+   "name": "St. Kitts si Nevis"
+  },
+  {
+   "code": "KP",
+   "name": "Coreea de Nord"
+  },
+  {
+   "code": "KR",
+   "name": "Coreea de Sud"
+  },
+  {
+   "code": "KW",
+   "name": "Kuweit"
+  },
+  {
+   "code": "KY",
+   "name": "Insulele Cayman"
+  },
+  {
+   "code": "KZ",
+   "name": "Kazahstan"
+  },
+  {
+   "code": "LA",
+   "name": "Laos"
+  },
+  {
+   "code": "LB",
+   "name": "Liban"
+  },
+  {
+   "code": "LC",
+   "name": "St. Lucia"
+  },
+  {
+   "code": "LI",
+   "name": "Liechtenstein"
+  },
+  {
+   "code": "LK",
+   "name": "Sri Lanka"
+  },
+  {
+   "code": "LR",
+   "name": "Liberia"
+  },
+  {
+   "code": "LS",
+   "name": "Lesotho"
+  },
+  {
+   "code": "LT",
+   "name": "Lituania"
+  },
+  {
+   "code": "LU",
+   "name": "Luxemburg"
+  },
+  {
+   "code": "LV",
+   "name": "Letonia"
+  },
+  {
+   "code": "LY",
+   "name": "Libia"
+  },
+  {
+   "code": "MA",
+   "name": "Maroc"
+  },
+  {
+   "code": "MD",
+   "name": "Republica Moldova"
+  },
+  {
+   "code": "ME",
+   "name": "Muntenegru"
+  },
+  {
+   "code": "MG",
+   "name": "Madagascar"
+  },
+  {
+   "code": "MH",
+   "name": "Inselele Marshall"
+  },
+  {
+   "code": "MK",
+   "name": "Macedonia de Nord"
+  },
+  {
+   "code": "ML",
+   "name": "Mali"
+  },
+  {
+   "code": "MM",
+   "name": "Myanmar"
+  },
+  {
+   "code": "MN",
+   "name": "Mongolia"
+  },
+  {
+   "code": "MO",
+   "name": "Macao"
+  },
+  {
+   "code": "MP",
+   "name": "Insulele Mariane de Nord"
+  },
+  {
+   "code": "MR",
+   "name": "Mauritania"
+  },
+  {
+   "code": "MS",
+   "name": "Montserrat"
+  },
+  {
+   "code": "MT",
+   "name": "Malta"
+  },
+  {
+   "code": "MU",
+   "name": "Mauritius"
+  },
+  {
+   "code": "MV",
+   "name": "Insulele Maldive"
+  },
+  {
+   "code": "MW",
+   "name": "Malawi"
+  },
+  {
+   "code": "MX",
+   "name": "Mexic"
+  },
+  {
+   "code": "MY",
+   "name": "Malaiezia"
+  },
+  {
+   "code": "MZ",
+   "name": "Mozambic"
+  },
+  {
+   "code": "NA",
+   "name": "Namibia"
+  },
+  {
+   "code": "NC",
+   "name": "Noua Caledonie si teritorii dependente"
+  },
+  {
+   "code": "NE",
+   "name": "Niger"
+  },
+  {
+   "code": "NF",
+   "name": "Insulele Norfolk"
+  },
+  {
+   "code": "NG",
+   "name": "Nigeria"
+  },
+  {
+   "code": "NI",
+   "name": "Nicaragua"
+  },
+  {
+   "code": "NL",
+   "name": "Olanda"
+  },
+  {
+   "code": "NO",
+   "name": "Norvegia"
+  },
+  {
+   "code": "NP",
+   "name": "Nepal"
+  },
+  {
+   "code": "NR",
+   "name": "Nauru"
+  },
+  {
+   "code": "NU",
+   "name": "Niue"
+  },
+  {
+   "code": "NZ",
+   "name": "Noua Zeelanda"
+  },
+  {
+   "code": "OM",
+   "name": "Oman"
+  },
+  {
+   "code": "PA",
+   "name": "Panama"
+  },
+  {
+   "code": "PE",
+   "name": "Peru"
+  },
+  {
+   "code": "PF",
+   "name": "Polinezia Franceza"
+  },
+  {
+   "code": "PG",
+   "name": "Papua -Noua Guinee"
+  },
+  {
+   "code": "PH",
+   "name": "Filipine"
+  },
+  {
+   "code": "PK",
+   "name": "Pakistan"
+  },
+  {
+   "code": "PL",
+   "name": "Polonia"
+  },
+  {
+   "code": "PM",
+   "name": "Saint-Pierre și Miquelon"
+  },
+  {
+   "code": "PN",
+   "name": "Insulele Pitcairn"
+  },
+  {
+   "code": "PS",
+   "name": "Teritoriul Palestinian ocupat"
+  },
+  {
+   "code": "PT",
+   "name": "Portugalia"
+  },
+  {
+   "code": "PW",
+   "name": "Palau"
+  },
+  {
+   "code": "PY",
+   "name": "Paraguay"
+  },
+  {
+   "code": "QA",
+   "name": "Qatar"
+  },
+  {
+   "code": "QP",
+   "name": "Marea liberă (Domeniul maritim în afara apelor teritoriale)"
+  },
+  {
+   "code": "QQ",
+   "name": "Depozitare si aprovizionare"
+  },
+  {
+   "code": "QR",
+   "name": "Stocuri și provizii în cadrul comerțului intra- UE"
+  },
+  {
+   "code": "QS",
+   "name": "Depozitare si aprovizionare in cadrul schimburilor cu tari terte"
+  },
+  {
+   "code": "QU",
+   "name": "Tari si teritorii nespecificate"
+  },
+  {
+   "code": "QV",
+   "name": "Țări și teritorii nespecificate în cadrul comerțului intra-UE"
+  },
+  {
+   "code": "QW",
+   "name": "Tari si teritorii nespecificate in cadrul schimburilor cu Tari terte"
+  },
+  {
+   "code": "QX",
+   "name": "Tari si teritorii nespecificate pentru scop comercial sau militar"
+  },
+  {
+   "code": "QY",
+   "name": "Țări și teritorii nespecificate din motive comerciale sau militare în cadrul comerțului intra-UE"
+  },
+  {
+   "code": "QZ",
+   "name": "Țări și teritorii nespecificate din motive comerciale sau militare în cadrul schimburilor cu țările terțe"
+  },
+  {
+   "code": "RO",
+   "name": "Romania"
+  },
+  {
+   "code": "RU",
+   "name": "Federatia Rusa"
+  },
+  {
+   "code": "RW",
+   "name": "Rwanda"
+  },
+  {
+   "code": "SA",
+   "name": "Arabia Saudita"
+  },
+  {
+   "code": "SB",
+   "name": "Insulele Solomon"
+  },
+  {
+   "code": "SC",
+   "name": "Seychelles si teritorii dependente"
+  },
+  {
+   "code": "SD",
+   "name": "Sudan"
+  },
+  {
+   "code": "SE",
+   "name": "Suedia"
+  },
+  {
+   "code": "SG",
+   "name": "Singapore"
+  },
+  {
+   "code": "SH",
+   "name": "Sfânta Elena, Ascension și Tristan da Cunha"
+  },
+  {
+   "code": "SI",
+   "name": "Slovenia"
+  },
+  {
+   "code": "SK",
+   "name": "Slovacia"
+  },
+  {
+   "code": "SL",
+   "name": "Sierra Leone"
+  },
+  {
+   "code": "SM",
+   "name": "San Marino"
+  },
+  {
+   "code": "SN",
+   "name": "Senegal"
+  },
+  {
+   "code": "SO",
+   "name": "Somalia"
+  },
+  {
+   "code": "SR",
+   "name": "Surinam"
+  },
+  {
+   "code": "SS",
+   "name": "Sudanul de Sud"
+  },
+  {
+   "code": "ST",
+   "name": "Sao Tome si Principe"
+  },
+  {
+   "code": "SV",
+   "name": "Salvador"
+  },
+  {
+   "code": "SX",
+   "name": "Sint-Maarten (partea neerlandeză)"
+  },
+  {
+   "code": "SY",
+   "name": "Siria"
+  },
+  {
+   "code": "SZ",
+   "name": "Eswatini"
+  },
+  {
+   "code": "TC",
+   "name": "Insulele Turks si Caicos"
+  },
+  {
+   "code": "TD",
+   "name": "Ciad"
+  },
+  {
+   "code": "TF",
+   "name": "Teritoriile Australe și Antarctice Franceze"
+  },
+  {
+   "code": "TG",
+   "name": "Togo"
+  },
+  {
+   "code": "TH",
+   "name": "Thailanda"
+  },
+  {
+   "code": "TJ",
+   "name": "Tadjikistan"
+  },
+  {
+   "code": "TK",
+   "name": "Tokelau"
+  },
+  {
+   "code": "TL",
+   "name": "Timorul de Est"
+  },
+  {
+   "code": "TM",
+   "name": "Turkmenistan"
+  },
+  {
+   "code": "TN",
+   "name": "Tunisia"
+  },
+  {
+   "code": "TO",
+   "name": "Tonga"
+  },
+  {
+   "code": "TR",
+   "name": "Turcia"
+  },
+  {
+   "code": "TT",
+   "name": "Trinidad Tobago"
+  },
+  {
+   "code": "TV",
+   "name": "Tuvalu"
+  },
+  {
+   "code": "TW",
+   "name": "Taiwan"
+  },
+  {
+   "code": "TZ",
+   "name": "Tanzania, Republica Unitã"
+  },
+  {
+   "code": "UA",
+   "name": "Ucraina"
+  },
+  {
+   "code": "UG",
+   "name": "Uganda"
+  },
+  {
+   "code": "UM",
+   "name": "Insulele Minore Îndepãrtate ale Statelor Unite ale Americii"
+  },
+  {
+   "code": "US",
+   "name": "Statele Unite (inclusiv Puerto Rico)"
+  },
+  {
+   "code": "UY",
+   "name": "Uruguay"
+  },
+  {
+   "code": "UZ",
+   "name": "Uzbekistan"
+  },
+  {
+   "code": "VA",
+   "name": "Vatican"
+  },
+  {
+   "code": "VC",
+   "name": "Sf. Vicentiu si Grenadines"
+  },
+  {
+   "code": "VE",
+   "name": "Venezuela"
+  },
+  {
+   "code": "VG",
+   "name": "Insulele Virgine Britanice"
+  },
+  {
+   "code": "VI",
+   "name": "Insulele Virgine ale Statelor Unite"
+  },
+  {
+   "code": "VN",
+   "name": "Vietnam"
+  },
+  {
+   "code": "VU",
+   "name": "Vanuatu"
+  },
+  {
+   "code": "WF",
+   "name": "Wallis și Futuna"
+  },
+  {
+   "code": "WS",
+   "name": "Samoa"
+  },
+  {
+   "code": "XC",
+   "name": "Ceuta"
+  },
+  {
+   "code": "XI",
+   "name": "Regatul Unit (Irlanda de Nord)"
+  },
+  {
+   "code": "XK",
+   "name": "Kosovo"
+  },
+  {
+   "code": "XL",
+   "name": "Melilla"
+  },
+  {
+   "code": "XS",
+   "name": "Serbia"
+  },
+  {
+   "code": "XU",
+   "name": "- Regatul Unit (exclusiv Irlanda de Nord)"
+  },
+  {
+   "code": "YE",
+   "name": "Yemen"
+  },
+  {
+   "code": "ZA",
+   "name": "Africa de Sud"
+  },
+  {
+   "code": "ZM",
+   "name": "Zambia"
+  },
+  {
+   "code": "ZW",
+   "name": "Zimbabwe"
+  }
+ ],
+ "fetchedAtEpoch": 1793804273.377504
+}
