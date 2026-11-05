@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calculator taxe import – anti-dumping și garanție</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231d3557'/%3E%3Ctext x='16' y='22' font-size='16' text-anchor='middle' fill='%23ffd166' font-family='Arial' font-weight='bold'%3E%25%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="brand">
+      <h1>Calculator taxe import</h1>
+      <span class="subtitle">TARIC RO · curs vamal customs.ro</span>
+    </div>
+    <div class="top-controls">
+      <label class="inline-field" title="Data pentru care se citesc măsurile din TARIC și cursul vamal (luna)">
+        Data
+        <input type="date" id="refDate">
+      </label>
+      <label class="inline-field" title="Cota de TVA aplicată implicit tuturor articolelor">
+        TVA
+        <select id="defaultVat">
+          <option value="21">21 %</option>
+          <option value="11">11 %</option>
+        </select>
+      </label>
+      <button type="button" id="ratesBadge" class="rates-badge">Curs vamal…</button>
+      <button type="button" id="btnNew" class="top-button">Calcul nou</button>
+    </div>
+  </header>
+
+  <div id="serverWarning" class="banner error no-print" hidden></div>
+
+  <main class="layout no-print">
+    <section class="workspace">
+      <div id="articles"></div>
+      <button type="button" id="btnAddArticle" class="add-article">+ Adaugă articol</button>
+
+      <details class="bottom-panel" id="tableDetails">
+        <summary>Tabel detaliat pe articole (format Excel)</summary>
+        <div id="summaryTable"></div>
+      </details>
+
+      <details class="bottom-panel" id="ratesDetails">
+        <summary>Curs valutar vamal <span id="ratesPeriod" class="muted"></span></summary>
+        <div class="bottom-actions">
+          <button type="button" id="btnRatesRefresh" class="link">Reîncarcă de pe customs.ro</button>
+          <a class="link" href="https://www.customs.ro/info-publice/curs-valutar/pentru-determinarea-valorii-in-vama" target="_blank" rel="noopener">customs.ro ↗</a>
+        </div>
+        <div id="ratesBody"></div>
+      </details>
+
+      <details class="bottom-panel" id="infoDetails">
+        <summary>Restricții și controale TARIC <span id="infoCount" class="muted"></span></summary>
+        <div id="infoBody"></div>
+      </details>
+
+      <p class="footnote muted">
+        Date preluate automat din TARIC RO (taric3.customs.ro) și de pe customs.ro. Verificați măsurile, condițiile și
+        codurile adiționale înainte de depunerea declarației.
+      </p>
+    </section>
+
+    <aside class="side">
+      <div class="summary-card" id="summaryCard"></div>
+    </aside>
+  </main>
+
+  <section id="report" class="print-only"></section>
+
+  <datalist id="countryList"></datalist>
+
+  <script src="calc.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
