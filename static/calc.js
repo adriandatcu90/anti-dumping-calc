@@ -674,7 +674,49 @@
 
   /** Rotunjire la leu: sub 50 de bani in jos, de la 50 de bani in sus (226,685.62 -> 226,686). */
   function roundGuarantee(value) {
-    return Number.isFinite(value) ? Math.round(roundMoney(value)) : NaN;
+    return Number.isFinite(value) ? withoutNegativeZero(Math.round(roundMoney(value))) : NaN;
+  }
+
+  /** -0 (ex. Math.ceil(-1e-9)) s-ar afisa "-0"; il transformam in 0. */
+  function withoutNegativeZero(value) {
+    return value === 0 ? 0 : value;
+  }
+
+  /**
+   * Cursul vamal din textul copiat de pe pagina customs.ro (Ctrl+A, Ctrl+C), ex.:
+   * "Valută  2026-12-01 - 2026-12-31  AED 1,3267  AUD 3,2794 ... HUF100 1,4546 ...".
+   * Se citesc doar randurile consecutive de dupa antetul cu perioada; rezultat null daca
+   * lipsesc perioada sau EUR/USD.
+   */
+  function parseCustomsRatesText(text) {
+    const source = String(text || "").replace(/\u00a0/g, " ");
+    const period = /(\d{4})-(\d{2})-(\d{2})\s*[-–]\s*(\d{4})-(\d{2})-(\d{2})/.exec(source);
+    if (!period) {
+      return null;
+    }
+    const row = /\s*([A-Z]{3})(\d{0,4})\s+(\d{1,4}(?:[.,]\d{1,6})?)(?![\d.,])/y;
+    row.lastIndex = period.index + period[0].length;
+    const rates = [];
+    const seen = new Set();
+    let match = row.exec(source);
+    while (match) {
+      const currency = match[1];
+      const units = match[2] ? Number(match[2]) : 1;
+      const value = toNumber(match[3]);
+      if (!seen.has(currency) && units > 0 && Number.isFinite(value) && value > 0) {
+        seen.add(currency);
+        rates.push({ currency, units, value, perUnit: value / units });
+      }
+      match = row.exec(source);
+    }
+    if (!seen.has("EUR") || !seen.has("USD")) {
+      return null;
+    }
+    return {
+      month: `${period[1]}-${period[2]}`,
+      period: { from: `${period[1]}-${period[2]}-${period[3]}`, to: `${period[4]}-${period[5]}-${period[6]}` },
+      rates,
+    };
   }
 
   /**
@@ -685,7 +727,7 @@
     const ron = roundGuarantee(exactRon);
     const rate = Number.isFinite(eurRate) && eurRate > 0 ? eurRate : NaN;
     const eurExact = Number.isFinite(ron) && Number.isFinite(rate) ? ron / rate : NaN;
-    const eur = Number.isFinite(eurExact) ? Math.ceil(roundMoney(eurExact) - 1e-9) : NaN;
+    const eur = Number.isFinite(eurExact) ? withoutNegativeZero(Math.ceil(roundMoney(eurExact) - 1e-9)) : NaN;
     return { ronExact: exactRon, ron, eurRate: rate, eurExact, eur };
   }
 
@@ -700,6 +742,7 @@
     formatMoney,
     formatNumber,
     formatRate,
+    parseCustomsRatesText,
     classifyMeasure,
     parseExpression,
     unitInfo,

@@ -7,7 +7,10 @@ Ruleaza doar pe calculatorul tau (http://127.0.0.1:8765) si face trei lucruri:
   1. serveste interfata web din folderul "static";
   2. cauta codul tarifar in TARIC RO (http://taric3.customs.ro:9080) si extrage masurile
      (taxa tara terta, taxe aditionale, anti-dumping / compensatorii, accize, TVA etc.);
-  3. citeste cursul de schimb vamal lunar de pe www.customs.ro.
+  3. citeste cursul de schimb vamal lunar de pe www.customs.ro (sau din cache/curs/AAAA-LL.json).
+     Din afara retelei vamale (ex. pe Render) www.customs.ro este protejat de Cloudflare si
+     refuza programele (HTTP 403); atunci cursul lunii se pune in cache/curs/ cu scriptul
+     „Actualizeaza curs Render.bat” (rulat pe VPN) sau se lipeste din pagina customs.ro in aplicatie.
 
 Foloseste numai biblioteca standard Python (nu trebuie instalat nimic).
 """
@@ -35,9 +38,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 APP_ID = "calculator-taxe-import"
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.1.0"
 HOST = "0.0.0.0"
 DEFAULT_PORT = int(os.environ.get("PORT", 8765))
+# Browserul de pe acelasi calculator deschide 127.0.0.1 (adresa http://0.0.0.0 nu merge in Chrome/Brave).
+LOCAL_HOST = "127.0.0.1"
 
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
@@ -47,6 +52,7 @@ TARIC_BASE = "http://taric3.customs.ro:9080/taric/web/"
 RATES_URL = "https://www.customs.ro/info-publice/curs-valutar/pentru-determinarea-valorii-in-vama"
 USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
 HTTP_TIMEOUT = 30
+RATES_TIMEOUT = 15
 TARIC_WORKERS = 4
 
 # Coduri ISO folosite uzual, dar care in TARIC au alt cod.
@@ -66,6 +72,10 @@ class UpstreamError(Exception):
     """TARIC sau customs.ro nu pot fi accesate (raspuns HTTP 502)."""
 
 
+class BlockedError(UpstreamError):
+    """Site-ul refuza accesul programelor (protectie anti-bot, ex. Cloudflare)."""
+
+
 # ---------------------------------------------------------------------------
 # HTTP, cache si utilitare text
 # ---------------------------------------------------------------------------
@@ -74,23 +84,53 @@ _ssl_context = ssl.create_default_context()
 _disk_lock = threading.Lock()
 
 
-def http_get(url: str, data: bytes | None = None, attempts: int = 2) -> str:
-    headers = {"User-Agent": USER_AGENT, "Accept-Language": "ro-RO,ro;q=0.9,en;q=0.5"}
+def describe_error(error: Exception | None) -> str:
+    if isinstance(error, urllib.error.HTTPError):
+        return f"HTTP {error.code}"
+    if isinstance(error, urllib.error.URLError):
+        return str(error.reason)
+    return str(error) if error else "eroare necunoscuta"
+
+
+def is_bot_challenge(error: urllib.error.HTTPError) -> bool:
+    """Raspuns al protectiei anti-bot (Cloudflare): reincercarea nu ajuta."""
+    if error.code not in (403, 429, 503) or error.headers is None:
+        return False
+    if (error.headers.get("cf-mitigated") or "").lower() == "challenge":
+        return True
+    return "cloudflare" in (error.headers.get("Server") or "").lower()
+
+
+def http_get(url: str, data: bytes | None = None, attempts: int = 2, timeout: float = HTTP_TIMEOUT) -> str:
+    headers = {
+        "User-Agent": USER_AGENT,
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "ro-RO,ro;q=0.9,en;q=0.5",
+    }
     if data is not None:
         headers["Content-Type"] = "application/x-www-form-urlencoded"
+    host = urllib.parse.urlparse(url).netloc
     last_error: Exception | None = None
     for attempt in range(attempts):
         request = urllib.request.Request(url, data=data, headers=headers)
         try:
-            with urllib.request.urlopen(request, timeout=HTTP_TIMEOUT, context=_ssl_context) as response:
+            with urllib.request.urlopen(request, timeout=timeout, context=_ssl_context) as response:
                 raw = response.read()
                 charset = response.headers.get_content_charset() or "utf-8"
                 return raw.decode(charset, errors="replace")
+        except urllib.error.HTTPError as error:
+            if is_bot_challenge(error):
+                raise BlockedError(
+                    f"{host} refuză accesul programelor (HTTP {error.code}, protecție anti-bot Cloudflare)"
+                ) from error
+            last_error = error
+            if error.code < 500 and error.code != 429:
+                break
         except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as error:
             last_error = error
+        if attempt + 1 < attempts:
             time.sleep(0.6 * (attempt + 1))
-    host = urllib.parse.urlparse(url).netloc
-    raise UpstreamError(f"Nu pot accesa {host} ({last_error}). Verificati conexiunea la internet.")
+    raise UpstreamError(f"Nu pot accesa {host} ({describe_error(last_error)}). Verificați conexiunea la internet.")
 
 
 class TTLCache:
@@ -525,6 +565,33 @@ def parse_rates_page(page: str) -> tuple:
     return (period.group(1), period.group(2)) if period else None, rates
 
 
+def rates_from_customs(year: int, month: int) -> dict:
+    key = f"{year:04d}-{month:02d}"
+    body = urllib.parse.urlencode({"an": str(year), "luna": str(month), "formFolder": "Aplica"}).encode()
+    page = http_get(RATES_URL, data=body, timeout=RATES_TIMEOUT)
+    period, rates = parse_rates_page(page)
+    if not period or not rates:
+        if 'name="luna"' in page:
+            raise UserError(
+                f"Cursul vamal pentru {MONTHS_RO[month]} {year} nu este publicat pe customs.ro. "
+                "Puteți introduce cursul manual."
+            )
+        raise UpstreamError("Nu am găsit tabelul cu cursul valutar pe customs.ro.")
+    if not period[0].startswith(key):
+        raise UserError(
+            f"Cursul vamal pentru {MONTHS_RO[month]} {year} nu este publicat pe customs.ro "
+            f"(site-ul afișează perioada {period[0]} - {period[1]}). Puteți introduce cursul manual."
+        )
+    return {
+        "month": key,
+        "period": {"from": period[0], "to": period[1]},
+        "rates": rates,
+        "source": "customs.ro",
+        "sourceUrl": RATES_URL,
+        "fetchedAt": datetime.now().isoformat(timespec="seconds"),
+    }
+
+
 def get_rates(year: int, month: int, refresh: bool = False) -> dict:
     key = f"{year:04d}-{month:02d}"
     cache_file = CACHE_DIR / "curs" / f"{key}.json"
@@ -533,28 +600,18 @@ def get_rates(year: int, month: int, refresh: bool = False) -> dict:
         if cached:
             RATES_CACHE.set(key, cached)
             return cached
-    body = urllib.parse.urlencode({"an": str(year), "luna": str(month), "formFolder": "Aplica"}).encode()
-    page = http_get(RATES_URL, data=body)
-    period, rates = parse_rates_page(page)
-    if not period or not rates:
-        if 'name="luna"' in page:
-            raise UserError(
-                f"Cursul vamal pentru {MONTHS_RO[month]} {year} nu este publicat pe customs.ro. "
-                "Puteti introduce cursul manual."
-            )
-        raise UpstreamError("Nu am gasit tabelul cu cursul valutar pe customs.ro.")
-    if not period[0].startswith(key):
-        raise UserError(
-            f"Cursul vamal pentru {MONTHS_RO[month]} {year} nu este publicat pe customs.ro "
-            f"(site-ul afiseaza perioada {period[0]} - {period[1]}). Puteti introduce cursul manual."
-        )
-    result = {
-        "month": key,
-        "period": {"from": period[0], "to": period[1]},
-        "rates": rates,
-        "source": RATES_URL,
-        "fetchedAt": datetime.now().isoformat(timespec="seconds"),
-    }
+    try:
+        result = rates_from_customs(year, month)
+    except BlockedError as error:
+        # Din afara retelei vamale (ex. serverul Render) www.customs.ro raspunde programelor cu HTTP 403.
+        cached = read_json(cache_file)
+        if cached:
+            RATES_CACHE.set(key, cached)
+            return cached
+        raise UpstreamError(
+            f"Cursul vamal pentru {MONTHS_RO[month]} {year} nu poate fi descărcat automat: {error}. "
+            "Preluați-l din pagina customs.ro (panoul „Curs valutar vamal”) sau introduceți-l manual."
+        ) from error
     write_json(cache_file, result)
     RATES_CACHE.set(key, result)
     return result
@@ -761,7 +818,7 @@ class AppServer(ThreadingHTTPServer):
 
 def is_our_server(port: int) -> bool:
     try:
-        with urllib.request.urlopen(f"http://{HOST}:{port}/api/ping", timeout=2) as response:
+        with urllib.request.urlopen(f"http://{LOCAL_HOST}:{port}/api/ping", timeout=2) as response:
             return json.loads(response.read().decode("utf-8")).get("app") == APP_ID
     except Exception:  # noqa: BLE001
         return False
@@ -778,7 +835,7 @@ def main() -> None:
     server = None
     for port in range(args.port, args.port + 10):
         if is_our_server(port):
-            url = f"http://{HOST}:{port}/"
+            url = f"http://{LOCAL_HOST}:{port}/"
             print(f"Calculatorul ruleaza deja la {url}")
             if not args.no_browser:
                 webbrowser.open(url)
@@ -792,9 +849,9 @@ def main() -> None:
         print("Nu am gasit un port liber intre", args.port, "si", args.port + 9)
         sys.exit(1)
 
-    url = f"http://{HOST}:{server.server_address[1]}/"
+    url = f"http://{LOCAL_HOST}:{server.server_address[1]}/"
     print("=" * 64)
-    print(" Calculator taxe import (TARIC RO + curs vamal customs.ro)")
+    print(f" Calculator taxe import {APP_VERSION} (TARIC RO + curs vamal customs.ro)")
     print(f" Deschide in browser: {url}")
     print(" Lasati aceasta fereastra deschisa cat folositi calculatorul.")
     print(" Pentru oprire: inchideti fereastra sau apasati Ctrl+C.")

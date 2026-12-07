@@ -9,6 +9,9 @@
   const STORAGE_KEY = "calculator-taxe-import:v1";
   const MAIN_CURRENCIES = ["EUR", "USD", "GBP", "CHF", "CNY", "TRY", "JPY"];
   const FALLBACK_CURRENCIES = ["EUR", "USD", "GBP", "CHF", "CNY", "TRY", "JPY", "CAD"];
+  // Valute cotate pentru 100 de unitati (pe customs.ro: JPY100 = lei pentru 100 de yeni).
+  const KNOWN_UNITS = { HUF: 100, JPY: 100, KRW: 100 };
+  const CUSTOMS_RATES_PAGE = "https://www.customs.ro/info-publice/curs-valutar/pentru-determinarea-valorii-in-vama";
   const COUNTRY_ALIASES = { RS: "XS", UK: "GB" };
   const MONTHS = [
     "ianuarie", "februarie", "martie", "aprilie", "mai", "iunie",
@@ -27,6 +30,8 @@
     ratesError: null,
     ratesLoading: false,
     rateOverrides: {},
+    importedRates: {},
+    showImport: false,
     countries: [],
     addcodeNames: {},
     articles: [],
@@ -149,6 +154,11 @@
     return state.rates ? state.rates.rates.find((rate) => rate.currency === code) || null : null;
   }
 
+  function unitsFor(code) {
+    const entry = officialRate(code);
+    return entry ? entry.units : KNOWN_UNITS[code] || 1;
+  }
+
   function rateFor(currency) {
     const code = String(currency || "").toUpperCase();
     if (!code || code === "RON") {
@@ -159,7 +169,7 @@
     if (override != null && override !== "") {
       const value = Calc.toNumber(override);
       if (Number.isFinite(value) && value > 0) {
-        return value / (entry ? entry.units : 1);
+        return value / unitsFor(code);
       }
     }
     return entry ? entry.perUnit : null;
@@ -190,16 +200,147 @@
     });
   }
 
+  /** Valorile introduse manual care coincid cu cursul oficial nu mai sunt tratate ca modificari. */
+  function pruneOverrides() {
+    const key = monthKey();
+    const map = state.rateOverrides[key];
+    if (!map || !state.rates || state.rates.month !== key) {
+      return;
+    }
+    Object.keys(map).forEach((code) => {
+      const entry = officialRate(code);
+      if (!String(map[code] || "").trim() || (entry && Calc.toNumber(map[code]) === entry.value)) {
+        delete map[code];
+      }
+    });
+    if (!Object.keys(map).length) {
+      delete state.rateOverrides[key];
+    }
+    save();
+  }
+
+  function clearOverrides() {
+    delete state.rateOverrides[monthKey()];
+    save();
+    renderRates();
+    recalcAll();
+  }
+
+  function ratesSource(rates) {
+    if (!rates) {
+      return "";
+    }
+    return rates.imported ? `customs.ro, copiat din pagină pe ${formatDateRo(rates.importedAt)}` : "customs.ro";
+  }
+
+  function monthLabelFor(key) {
+    const [year, month] = String(key || "").split("-").map(Number);
+    return month ? `${MONTHS[month - 1]} ${year}` : key;
+  }
+
+  function useRates(rates) {
+    state.rates = rates;
+    state.ratesError = null;
+    state.showImport = false;
+    pruneOverrides();
+    save();
+    renderRates();
+    refreshCurrencySelects();
+    recalcAll();
+  }
+
+  /**
+   * Pe Render (si oriunde in afara retelei vamale) www.customs.ro refuza serverul (Cloudflare).
+   * Utilizatorul deschide pagina vamii in browser, copiaza tot (Ctrl+A, Ctrl+C) si lipeste aici.
+   */
+  function buildImportBox() {
+    const label = monthLabelFor(monthKey());
+    const message = h("div", { class: "import-message" });
+    const area = h("textarea", {
+      class: "rates-paste",
+      rows: "2",
+      spellcheck: "false",
+      placeholder: `Lipiți aici (Ctrl+V) pagina de curs de pe customs.ro – ${label}`,
+    });
+    const apply = (text) => {
+      if (!String(text || "").trim()) {
+        message.textContent = "";
+        return;
+      }
+      const parsed = Calc.parseCustomsRatesText(text);
+      if (!parsed) {
+        message.className = "import-message error";
+        message.textContent = "Nu am găsit tabelul de curs în textul lipit. Pe pagina customs.ro apăsați Ctrl+A, "
+          + "apoi Ctrl+C și lipiți din nou aici.";
+        return;
+      }
+      const entry = {
+        month: parsed.month,
+        period: parsed.period,
+        rates: parsed.rates,
+        source: "customs.ro (copiat din pagină)",
+        imported: true,
+        importedAt: todayIso(),
+      };
+      state.importedRates[parsed.month] = entry;
+      save();
+      if (parsed.month !== monthKey()) {
+        message.className = "import-message error";
+        message.textContent = `Textul lipit are cursul pentru ${monthLabelFor(parsed.month)}, dar data calculului este în ${label}. `
+          + `Pe customs.ro alegeți ${label} → „Aplica”, apoi copiați din nou.`;
+        return;
+      }
+      useRates(entry);
+    };
+    area.addEventListener("paste", (event) => {
+      const pasted = event.clipboardData ? event.clipboardData.getData("text/plain") : "";
+      if (pasted) {
+        event.preventDefault();
+        area.value = "";
+        apply(pasted);
+      }
+    });
+    area.addEventListener("input", () => apply(area.value));
+    return h(
+      "div",
+      { class: "rates-import" },
+      h("div", { class: "import-title" }, `Preluați cursul vamal pentru ${label} din pagina vămii:`),
+      h(
+        "ol",
+        null,
+        h("li", null, "Deschideți ", h("a", { href: CUSTOMS_RATES_PAGE, target: "_blank", rel: "noopener" }, "pagina de curs de pe customs.ro ↗"), "."),
+        h("li", null, "Pe pagina customs.ro apăsați Ctrl+A, apoi Ctrl+C."),
+        h("li", null, "Reveniți aici, dați click în căsuța de mai jos și apăsați Ctrl+V."),
+      ),
+      area,
+      message,
+    );
+  }
+
+  let ratesRequest = 0;
+
   async function loadRates(refresh) {
     const [year, month] = state.refDate.split("-").map(Number);
+    const request = ++ratesRequest;
     state.ratesLoading = true;
     renderRates();
     try {
-      state.rates = await api(`/api/rates?year=${year}&month=${month}${refresh ? "&refresh=1" : ""}`);
+      const data = await api(`/api/rates?year=${year}&month=${month}${refresh ? "&refresh=1" : ""}`);
+      if (request !== ratesRequest) {
+        return;
+      }
+      state.rates = data;
       state.ratesError = null;
+      pruneOverrides();
     } catch (error) {
-      state.rates = null;
-      state.ratesError = error.message;
+      if (request !== ratesRequest) {
+        return;
+      }
+      // Cursul copiat anterior din pagina customs.ro pentru aceasta luna (pastrat in browser).
+      const imported = state.importedRates[monthKey()] || null;
+      state.rates = imported;
+      state.ratesError = imported ? null : error.message;
+      pruneOverrides();
     }
     state.ratesLoading = false;
     renderRates();
@@ -229,7 +370,9 @@
       badge.classList.add("overridden");
     }
     const main = ["EUR", "USD", "GBP"].map((code) => `${code} ${Calc.formatRate(rateFor(code))}`).join(" · ");
-    badge.title = `${main}\nValabil ${formatDateRo(state.rates.period.from)} – ${formatDateRo(state.rates.period.to)} (customs.ro).\nClick pentru toate valutele sau modificare manuală.`;
+    badge.title = `${main}\nValabil ${formatDateRo(state.rates.period.from)} – ${formatDateRo(state.rates.period.to)}`
+      + ` · sursa: ${ratesSource(state.rates)}.`
+      + "\nClick pentru toate valutele sau modificare manuală.";
   }
 
   function renderRates() {
@@ -241,7 +384,8 @@
     if (state.ratesLoading) {
       period.textContent = `– ${monthLabel}, se încarcă…`;
     } else if (state.rates) {
-      period.textContent = `– ${monthLabel}, valabil ${formatDateRo(state.rates.period.from)} – ${formatDateRo(state.rates.period.to)}`;
+      period.textContent = `– ${monthLabel}, valabil ${formatDateRo(state.rates.period.from)} – ${formatDateRo(state.rates.period.to)}`
+        + ` · sursa: ${ratesSource(state.rates)}`;
     } else {
       period.textContent = `– ${monthLabel}`;
     }
@@ -249,7 +393,7 @@
     const overrides = overridesForMonth(false);
     const entries = state.rates
       ? state.rates.rates.slice()
-      : FALLBACK_CURRENCIES.map((currency) => ({ currency, units: 1, value: null, perUnit: null }));
+      : FALLBACK_CURRENCIES.map((currency) => ({ currency, units: KNOWN_UNITS[currency] || 1, value: null, perUnit: null }));
     entries.sort((first, second) => {
       const firstMain = MAIN_CURRENCIES.indexOf(first.currency);
       const secondMain = MAIN_CURRENCIES.indexOf(second.currency);
@@ -260,6 +404,12 @@
     });
 
     const grid = h("div", { class: "rates-grid" });
+    const clearButton = h(
+      "button",
+      { type: "button", class: "link clear-overrides", onclick: clearOverrides },
+      "Șterge modificările manuale",
+    );
+    clearButton.hidden = Object.keys(overrides).length === 0;
     entries.forEach((entry) => {
       const override = overrides[entry.currency];
       const overridden = override != null && override !== "";
@@ -285,6 +435,7 @@
           map[entry.currency] = typed;
         }
         chip.classList.toggle("overridden", entry.currency in map);
+        clearButton.hidden = Object.keys(map).length === 0;
         renderRatesBadge();
         recalcAll();
         save();
@@ -292,15 +443,33 @@
       grid.append(chip);
     });
 
+    const showImport = !state.ratesLoading && (!state.rates || state.showImport);
+    const reimport = state.rates && state.rates.imported && !state.showImport
+      ? h(
+        "button",
+        {
+          type: "button",
+          class: "link",
+          onclick: () => {
+            state.showImport = true;
+            renderRates();
+          },
+        },
+        "Copiază din nou de pe customs.ro",
+      )
+      : null;
     setChildren(
       body,
       state.ratesError ? h("div", { class: "rates-error" }, state.ratesError) : null,
+      showImport ? buildImportBox() : null,
       grid,
       h(
         "div",
         { class: "rates-note muted" },
         "Curs BNR din penultima miercuri a lunii anterioare (art. 146 din Regulamentul (UE) 2015/2447), preluat automat de pe customs.ro. ",
         "Valorile se pot modifica manual – câmpurile modificate apar cu galben.",
+        clearButton,
+        reimport,
       ),
     );
   }
@@ -1764,6 +1933,7 @@
         defaultVat: state.defaultVat,
         compensatie: state.compensatie,
         rateOverrides: state.rateOverrides,
+        importedRates: state.importedRates,
         articles: state.articles.map((article) => {
           const data = {};
           PERSISTED_FIELDS.forEach((name) => {
@@ -1825,6 +1995,7 @@
       state.defaultVat = Number.isFinite(vat) ? vat : 21;
       state.compensatie = saved.compensatie || "";
       state.rateOverrides = saved.rateOverrides && typeof saved.rateOverrides === "object" ? saved.rateOverrides : {};
+      state.importedRates = saved.importedRates && typeof saved.importedRates === "object" ? saved.importedRates : {};
     }
     const fromUrl = articlesFromUrl();
 
